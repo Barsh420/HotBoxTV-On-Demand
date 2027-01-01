@@ -1,0 +1,16 @@
+{
+  "name": "hotboxtv-desktop",
+  "productName": "HotBoxTV On Demand",
+  "version": "1.0.0",
+  "description": "HotBoxTV On Demand",
+  "author": "HotBoxTV",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": ">=39.0.0"
+  },
+  "//": "Built by build_electron.bat (no npm needed). 'npm install' + 'npm start' only to try main.js during development."
+}
