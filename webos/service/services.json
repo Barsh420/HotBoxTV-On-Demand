@@ -1,0 +1,10 @@
+{
+  "id": "com.hotboxtv.ondemand.server",
+  "description": "Runs the HotBoxTV On Demand server on the TV",
+  "services": [
+    {
+      "name": "com.hotboxtv.ondemand.server",
+      "description": "Runs the HotBoxTV On Demand server on the TV"
+    }
+  ]
+}

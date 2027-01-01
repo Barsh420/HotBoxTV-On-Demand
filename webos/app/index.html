@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HotBoxTV On Demand</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d0418;color:#eee;font-family:"LG Smart UI",sans-serif}
+  #frame{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#0d0418;opacity:0}
+  #frame.show{opacity:1}
+  #cover{position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;
+    background:#0d0418;background:radial-gradient(ellipse at 50% 30%,#2a0f45 0%,#0d0418 65%)}
+  #cover.hide{display:none}
+  .box{width:1100px;max-width:92%;text-align:center}
+  .logo{width:520px;max-width:70%;height:auto;margin-bottom:30px}
+  #step{font-size:32px;color:#e7dcf5;margin:10px 0}
+  #log{font-size:20px;color:#8f7aa8;margin:16px auto 0;text-align:left;display:inline-block;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-width:100%}
+  .err{color:#ff8a8a!important}
+  #btns{margin-top:26px}
+  #btns.hide{display:none}
+  button{font-size:28px;padding:14px 44px;margin:0 12px;border-radius:14px;border:0;background:#45e07a;color:#0d0418;font-weight:700}
+  button.sec{background:#2b1844;color:#eee}
+  button:focus{outline:5px solid #fff;outline-offset:5px}
+  .spin{width:50px;height:50px;margin:6px auto;border:6px solid #3a2257;border-top-color:#45e07a;border-radius:50%;-webkit-animation:s 1s linear infinite;animation:s 1s linear infinite}
+  .spin.hide{display:none}
+  @-webkit-keyframes s{to{-webkit-transform:rotate(360deg)}}
+  @keyframes s{to{transform:rotate(360deg)}}
+  #ver{position:absolute;right:20px;bottom:14px;font-size:16px;color:#5d4a75}
+</style>
+</head>
+<body>
+<iframe id="frame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<div id="cover">
+  <div class="box">
+    <img class="logo" src="wordmark.png" alt="HotBoxTV">
+    <div class="spin" id="spin"></div>
+    <div id="step">Starting…</div>
+    <div id="log"></div>
+    <div id="btns" class="hide"><button id="retry">Try again</button><button id="direct" class="sec">Open another way</button></div>
+  </div>
+  <div id="ver">TV start screen v4 (__BUILD__)</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var APP = 'http://127.0.0.1:7878/';
+  var SERVICE = 'luna://com.hotboxtv.ondemand.server/';
+  var APP_BUILD = '__BUILD__';   // filled in by make_ipk.py
+  var frame = document.getElementById('frame');
+  var watchdog = null, ready = false, started = 0;
+  function $(id) { return document.getElementById(id); }
+  function secs() { return ((Date.now() - started) / 1000).toFixed(1) + 's'; }
+  function step(t) { $('step').textContent = t; log(t); }
+  function log(t) { $('log').textContent += '[' + secs() + '] ' + t + '\n'; }
+  function fail(t) {
+    clearTimeout(watchdog);
+    $('cover').className = ''; $('spin').className = 'spin hide';
+    $('step').textContent = "HotBoxTV couldn't open"; $('step').className = 'err';
+    log('PROBLEM: ' + t);
+    $('btns').className = ''; $('retry').focus();
+  }
+
+  // is the HotBoxTV server answering? (loading an image needs no special permissions)
+  function probe(ok, bad) {
+    var img = new Image(), done = false;
+    var t = setTimeout(function () { if (!done) { done = true; bad(); } }, 2000);
+    img.onload = function () { if (!done) { done = true; clearTimeout(t); ok(); } };
+    img.onerror = function () { if (!done) { done = true; clearTimeout(t); bad(); } };
+    img.src = APP + 'assets/icon-192.png?probe=' + Date.now();
+  }
+
+  // call the app's background service through the webOS system bridge
+  var bridges = [];
+  function callService(method, cb) {
+    if (typeof PalmServiceBridge === 'undefined') { cb({ returnValue: false, errorText: 'The webOS service bridge is missing.' }); return; }
+    var b = new PalmServiceBridge(); bridges.push(b);
+    var answered = false;
+    var t = setTimeout(function () { if (!answered) { answered = true; cb({ returnValue: false, errorText: 'The background service did not answer within 25 seconds.' }); } }, 25000);
+    b.onservicecallback = function (msg) {
+      if (answered) return; answered = true; clearTimeout(t);
+      var r; try { r = JSON.parse(msg); } catch (e) { r = { returnValue: false, errorText: String(msg) }; }
+      cb(r);
+    };
+    b.call(SERVICE + method, '{}');
+  }
+
+  // HotBoxTV's page tells us how it is doing
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.hotbox === 'loaded') { log('HotBoxTV page loaded' + (d.legacy ? ' (compatibility mode for this TV)' : '')); step('Loading HotBoxTV…'); }
+    else if (d.hotbox === 'ready' && !ready) {
+      ready = true; clearTimeout(watchdog);
+      frame.className = 'show'; $('cover').className = 'hide';
+      try { frame.focus(); frame.contentWindow.focus(); } catch (err) { }
+    }
+    else if (d.hotbox === 'error') { log('Error in HotBoxTV page: ' + d.text); if (!ready) fail(d.text); }
+  });
+
+  function openApp() {
+    step('Opening HotBoxTV…');
+    ready = false;
+    frame.className = '';
+    frame.onload = function () { log('Page finished loading'); };
+    frame.src = APP + '?t=' + Date.now();
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      if (!ready) fail("The TV didn't show HotBoxTV's page in time. Try \"Open another way\", or run TV-Diagnostics.bat on your PC.");
+    }, 30000);
+  }
+
+  function go() {
+    started = Date.now();
+    $('log').textContent = ''; $('step').className = '';
+    $('btns').className = 'hide'; $('spin').className = 'spin'; $('cover').className = '';
+    log('TV: ' + navigator.userAgent);
+    step('Starting the HotBoxTV server…');
+    // always ask the service: it also replaces a server left running by an older install
+    var restarted = false;
+    function startServer() {
+    callService('start', function (r) {
+      if (!r || !r.returnValue) { fail((r && (r.errorText || r.errorMessage)) || 'The background service failed.'); return; }
+      if (r.serviceBuild !== APP_BUILD && !restarted) {
+        // the TV is still running the background service from an older install: make it restart with the new code
+        restarted = true;
+        log('Background service is from an older version (' + (r.serviceBuild || 'unknown') + ') - restarting it');
+        callService('restart', function () { setTimeout(startServer, 1500); });
+        return;
+      }
+      log('Service says: ' + (r.replacedOld ? 'replaced an older server, ' : '') + (r.started ? 'started' : r.running ? 'already running' : 'ok') + (r.build ? ' (build ' + r.build + ')' : '') + (r.dataDir ? ', data in ' + r.dataDir : ''));
+      var tries = 0;
+      (function again() {
+        probe(function () { log('Server answers'); openApp(); },
+          function () { if (++tries < 20) setTimeout(again, 300); else fail('The server started but does not answer on ' + APP); });
+      })();
+    });
+    }
+    startServer();
+  }
+
+  $('retry').onclick = go;
+  $('direct').onclick = function () { log('Opening the page directly…'); location.replace(APP); };
+  document.addEventListener('keydown', function (e) {
+    if ($('btns').className === 'hide') return;
+    if (e.keyCode === 37) $('retry').focus();
+    if (e.keyCode === 39) $('direct').focus();
+  });
+  go();
+})();
+</script>
+</body>
+</html>

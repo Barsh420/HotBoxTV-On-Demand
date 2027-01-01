@@ -1,0 +1,6 @@
+{
+  "name": "com.hotboxtv.ondemand.server",
+  "version": "1.0.0",
+  "description": "Runs the HotBoxTV On Demand server on the TV",
+  "main": "service.js"
+}
