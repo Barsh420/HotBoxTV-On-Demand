@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signing key for the APK. Keep hotboxtv.jks + keystore.properties: every future version must be signed
+// with the same key, or Android refuses to install it as an update.
+def ks = new Properties()
+def ksFile = file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.hotboxtv.ondemand'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.hotboxtv.ondemand'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(ks.getProperty('storeFile', 'hotboxtv.jks'))
+            storePassword ks.getProperty('storePassword')
+            keyAlias ks.getProperty('keyAlias')
+            keyPassword ks.getProperty('keyPassword')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // The HotBoxTV server (compiled from main.go) ships as libhotbox.so for each phone CPU type.
+    // It must be unpacked on install so the app can start it.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/libhotbox.so']
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+base {
+    archivesName = 'HotBoxTV-OnDemand-1.0.0'
+}
