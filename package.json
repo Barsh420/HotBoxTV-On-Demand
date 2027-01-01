@@ -1,0 +1,13 @@
+{
+  "name": "hotboxtv-ondemand",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HotBoxTV On Demand - Stremio-style addon player with Real-Debrid and synced accounts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,49 @@
+HOTBOXTV ON DEMAND - LG TV (webOS) APP
+======================================
+
+Like the Android app, this is the whole HotBoxTV app running on the TV by itself. No PC or server needed.
+Accounts, profiles, addons, your Real-Debrid link, library and watch progress are saved on the TV, and the TV
+stays signed in. Each TV has its own accounts.
+
+The app file is ready:  dist\com.hotboxtv.ondemand_1.0.0_all.ipk
+
+INSTALL IT (one time setup, then one double-click)
+--------------------------------------------------
+LG only installs apps from its store, so a personal app goes on through LG's free Developer Mode:
+ 1. On the TV, install "Developer Mode" from the LG Content Store. Sign in with a free LG developer account
+    (create one at webostv.developer.lge.com). Turn "Dev Mode Status" ON (the TV restarts), then turn
+    "Key Server" ON.
+ 2. On your PC, double-click  Transfer-to-LG-TV.bat  (in this folder). Type the TV's IP address (shown in the
+    Developer Mode app) and, the first time only, the passphrase shown in the Developer Mode app.
+    It installs HotBoxTV, opens it on the TV and resets Developer Mode's timer.
+ 3. Create your account and connect Real-Debrid on the TV, just like on the PC.
+
+IMPORTANT: Developer Mode switches itself off after about 50 hours unless it's extended, and LG then removes the
+app (your TV's accounts may go with it). Double-click Transfer-to-LG-TV.bat every day or two to reset the timer,
+or press "Extend" in the Developer Mode app now and then.
+(On a rooted TV with Homebrew Channel, install the .ipk from there and it stays installed permanently.)
+
+USING IT WITH THE REMOTE
+------------------------
+Arrows move, OK selects, Back closes the player or the open window (and leaves the app from the home screen).
+In the player: OK = play/pause, Left/Right = skip 10 s (when that setting is on), Up/Down = reach the player
+buttons. The remote's Play / Pause / Stop / Fast-forward / Rewind buttons work too. The Magic Remote pointer works
+like a mouse.
+Typing your Real-Debrid API key with the remote is slow: a USB keyboard plugged into the TV makes it easy.
+
+GOOD TO KNOW
+------------
+- Older LG TVs (before 2022) have an older built-in browser that can't run app.js. They automatically get
+  public/legacy.js instead, a converted copy of app.js. If you change app.js or style.css, rebuild that copy:
+  install Node.js, run "npm install typescript" in this folder, then "node legacy/build-legacy.js".
+  Then rebuild HotBoxTV.exe / the APK / the TV app so they include it.
+- If HotBoxTV doesn't open, the start screen lists each step it took and what went wrong. Two more things help:
+  "Open another way" on that screen, and TV-Diagnostics.bat on your PC (same folder as Transfer-to-LG-TV.bat),
+  which collects the TV's details into tv-diagnostics.txt to send for help.
+- If something goes wrong in the TV app, the error is now shown in a red bar at the bottom of the screen
+  instead of a blank screen. Send that text if you need help.
+- The TV app uses the same main.go as HotBoxTV.exe and the Android app (compiled for the TV's ARM processor).
+- The first start after switching the TV on takes a few seconds ("Starting...").
+- If it shows "HotBoxTV couldn't start", press Try again. If it keeps happening, the reason is shown under the
+  message.
+- "My Media" folders and the streaming cache are not useful on a TV. Leave the cache off.

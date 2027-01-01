@@ -1,0 +1,12 @@
+services:
+  hotboxtv-ondemand:
+    build: .
+    container_name: hotboxtv-ondemand
+    restart: unless-stopped
+    ports:
+      - "7878:7878"
+    volumes:
+      - ./data:/data
+    environment:
+      - ALLOW_REGISTER=1   # set to 0 after you've created your account(s)
+      # - ALLOW_PRIVATE=1  # only if you host addons on your own LAN

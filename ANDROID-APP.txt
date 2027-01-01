@@ -1,0 +1,45 @@
+HOTBOXTV ON DEMAND - ANDROID APP
+================================
+
+The Android app is the whole HotBoxTV app running on the phone by itself, the same way HotBoxTV.exe runs on
+your PC. No PC, server or cloud account is needed.
+
+Everything (accounts, profiles, addons, your Real-Debrid link, library, watch progress and settings) is saved on
+the phone that the app is installed on. You stay signed in between launches. Each phone has its own accounts.
+Uninstalling the app deletes them.
+
+MAKE THE APK (on your Windows PC)
+---------------------------------
+1. Double-click  build_apk.bat
+   - The first time, it downloads the build tools (about 1.5 GB into the "_build-tools" folder) and takes
+     10-20 minutes. After that a build takes a minute or two.
+   - When it's done, the app is in:  dist\HotBoxTV-OnDemand.apk
+2. Copy HotBoxTV-OnDemand.apk to your phone (USB cable, Google Drive, email to yourself...) and tap it.
+   Allow "Install unknown apps" when Android asks.
+   Shortcut: if the phone is plugged in by USB with USB debugging turned on, build_apk.bat offers to install
+   it for you.
+3. Open HotBoxTV on the phone, create your account and connect Real-Debrid, just like on the PC.
+
+USING IT
+--------
+- Back button: leaves full screen, then closes the player or the open window, then exits the app.
+- Pause: tap the video to show the player controls (Play/Pause, seek bar, volume).
+- Picture-in-picture: while a video plays, press Home (or swipe up). The video keeps playing in a small window
+  over your other apps. Tap the window for Back 10 s / Play-Pause / Forward 10 s buttons, tap the expand icon to
+  return, or swipe it away to stop. Needs Android 8 or newer. If it doesn't appear, check Settings > Apps >
+  HotBoxTV > Picture-in-picture is allowed.
+- Real-Debrid / Trakt / addon setup pages open in your phone's browser. Come back to HotBoxTV afterwards.
+- "My Media" folders (playing files stored on the device) aren't available in the phone app. Use "Play from a
+  link" or magnet links instead.
+
+GOOD TO KNOW
+------------
+- KEEP the files android\app\hotboxtv.jks and android\app\keystore.properties. They are the app's signing key.
+  Future versions must be signed with the same key to install as an update over the old one (otherwise you'd
+  have to uninstall first, which deletes the phone's accounts).
+- For a new version, raise versionCode (and versionName) in android\app\build.gradle before building.
+- The phone app uses main.go (the same server as HotBoxTV.exe). If Go is installed, for example after running
+  build_exe.bat once, build_apk.bat recompiles it, so your changes reach the phone too.
+- The app runs on phones and tablets with Android 5 or newer (64-bit and 32-bit ARM, and x86 emulators/Chromebooks).
+- If the app ever shows "HotBoxTV couldn't start", press Try again. If it keeps happening, the reason is shown
+  under the message.
